@@ -1802,7 +1802,10 @@
       const dias = [...new Set([...Object.keys(ventasPorDia), ...Object.keys(gastosPorDia)])].sort().reverse();
       ventasEl.innerHTML = dias.length ? dias.map(dia => {
         const resumen = ventasPorDia[dia] || { total: 0, piezas: 0, modelos: {}, bikinis: new Map(), totalBikinis: 0 };
-        const modelos = Object.entries(resumen.modelos).map(([modelo, cantidad]) => `${modelo} (${cantidad})`).join(', ');
+        const modelos = Object.entries(resumen.modelos);
+        const listaModelos = modelos.length
+          ? `<ul class="mt-1 min-w-0 space-y-0.5 text-xs text-slate-600">${modelos.map(([modelo, cantidad]) => `<li class="break-words">- ${escHtml(modelo)} (${cantidad})</li>`).join('')}</ul>`
+          : '<p class="text-xs text-slate-600 mt-1">Sin modelos</p>';
         const filasBikinis = [...resumen.bikinis.entries()]
           .sort(([modeloA], [modeloB]) => modeloA.localeCompare(modeloB, 'es', { sensitivity: 'base' }))
           .flatMap(([modelo, tallas]) => [...tallas.entries()]
@@ -1828,7 +1831,8 @@
           : '<p class="text-[11px] text-slate-400 mt-2">Sin bikinis vendidos este día.</p>';
         return `<div class="p-3 rounded-2xl bg-pink-50/60 border border-pink-100">
           <div class="flex justify-between gap-3 font-black text-slate-800"><span class="capitalize">${formatoDiaMexico(dia)}</span><span class="text-brand-magenta">${formatoMXN(resumen.total)}</span></div>
-          <p class="text-xs text-slate-600 mt-1">${resumen.piezas} pieza(s) · ${escHtml(modelos || 'Sin modelos')}</p>
+          <p class="text-xs text-slate-600 mt-1">${resumen.piezas} pieza(s):</p>
+          ${listaModelos}
           ${resumenBikinis}
         </div>`;
       }).join('') : '<p class="text-sm text-slate-400 py-3">No hay ventas en el periodo seleccionado.</p>';
