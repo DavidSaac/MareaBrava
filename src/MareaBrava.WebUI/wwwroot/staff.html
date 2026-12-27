@@ -1048,7 +1048,7 @@
     let chartTendenciaInstancia = null;
     let chartMetodosInstancia = null;
 
-    const tallasMap = { 1: 'XS', 2: 'S', 3: 'M', 4: 'L', 5: 'XL', 6: 'Unitalla', 10: 'XXL', 11: 'XXXL', 12: 'Niño', 13: 'Niña', 14: 'Bebé', 15: 'XXS' };
+    const tallasMap = { 1: 'XS', 2: 'S', 3: 'M', 4: 'L', 5: 'XL', 6: 'Unitalla', 7: 'XXCH', 8: 'XCH', 9: 'CH', 10: 'XXL', 11: 'XXXL', 12: 'Niño', 13: 'Niña', 14: 'Bebé', 15: 'XXS' };
     const metodosMap = { 1: 'Efectivo', 2: 'Tarjeta', 3: 'Transferencia' };
     const fotosDefault = [
       "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600",
@@ -1774,11 +1774,19 @@
       const ventasPorDia = {};
       ventas.forEach(venta => {
         const dia = obtenerClaveDiaMexico(venta.fechaCreacion);
-        if (!ventasPorDia[dia]) ventasPorDia[dia] = { total: 0, piezas: 0, modelos: {} };
+        if (!ventasPorDia[dia]) ventasPorDia[dia] = { total: 0, piezas: 0, modelos: {}, bikinis: new Map(), totalBikinis: 0 };
         ventasPorDia[dia].total += venta.total || 0;
         ventasPorDia[dia].piezas += venta.totalPiezas || 0;
         (venta.lineas || []).forEach(linea => {
           ventasPorDia[dia].modelos[linea.nombre] = (ventasPorDia[dia].modelos[linea.nombre] || 0) + linea.cantidad;
+          if (linea.tipoPieza === 2) {
+            const modelo = linea.nombre || 'Modelo sin nombre';
+            const talla = Number(linea.talla);
+            const tallas = ventasPorDia[dia].bikinis.get(modelo) || new Map();
+            tallas.set(talla, (tallas.get(talla) || 0) + linea.cantidad);
+            ventasPorDia[dia].bikinis.set(modelo, tallas);
+            ventasPorDia[dia].totalBikinis += linea.cantidad;
+          }
         });
       });
 
@@ -1793,11 +1801,35 @@
       const ventasEl = document.getElementById('resumen-ventas-diario');
       const dias = [...new Set([...Object.keys(ventasPorDia), ...Object.keys(gastosPorDia)])].sort().reverse();
       ventasEl.innerHTML = dias.length ? dias.map(dia => {
-        const resumen = ventasPorDia[dia] || { total: 0, piezas: 0, modelos: {} };
+        const resumen = ventasPorDia[dia] || { total: 0, piezas: 0, modelos: {}, bikinis: new Map(), totalBikinis: 0 };
         const modelos = Object.entries(resumen.modelos).map(([modelo, cantidad]) => `${modelo} (${cantidad})`).join(', ');
+        const filasBikinis = [...resumen.bikinis.entries()]
+          .sort(([modeloA], [modeloB]) => modeloA.localeCompare(modeloB, 'es', { sensitivity: 'base' }))
+          .flatMap(([modelo, tallas]) => [...tallas.entries()]
+            .sort(([tallaA], [tallaB]) => tallaA - tallaB)
+            .map(([talla, cantidad]) => `<tr class="border-t border-pink-100">
+              <td class="px-2 py-1.5 font-semibold text-slate-700">${escHtml(modelo)}</td>
+              <td class="px-2 py-1.5 text-slate-600">${escHtml(tallasMap[talla] || `Talla ${talla}`)}</td>
+              <td class="px-2 py-1.5 text-right font-black text-slate-800">${cantidad}</td>
+            </tr>`))
+          .join('');
+        const resumenBikinis = resumen.totalBikinis
+          ? `<div class="mt-3 overflow-x-auto rounded-xl border border-pink-100 bg-white/80">
+              <table class="w-full min-w-[300px] text-left text-[11px]">
+                <thead class="bg-pink-50 text-slate-500 uppercase">
+                  <tr><th class="px-2 py-1.5">Modelo bikini</th><th class="px-2 py-1.5">Talla</th><th class="px-2 py-1.5 text-right">Unidades</th></tr>
+                </thead>
+                <tbody>${filasBikinis}</tbody>
+                <tfoot class="border-t-2 border-pink-200 bg-pink-50/70 font-black text-slate-800">
+                  <tr><td class="px-2 py-1.5" colspan="2">Total de bikinis</td><td class="px-2 py-1.5 text-right">${resumen.totalBikinis}</td></tr>
+                </tfoot>
+              </table>
+            </div>`
+          : '<p class="text-[11px] text-slate-400 mt-2">Sin bikinis vendidos este día.</p>';
         return `<div class="p-3 rounded-2xl bg-pink-50/60 border border-pink-100">
           <div class="flex justify-between gap-3 font-black text-slate-800"><span class="capitalize">${formatoDiaMexico(dia)}</span><span class="text-brand-magenta">${formatoMXN(resumen.total)}</span></div>
           <p class="text-xs text-slate-600 mt-1">${resumen.piezas} pieza(s) · ${escHtml(modelos || 'Sin modelos')}</p>
+          ${resumenBikinis}
         </div>`;
       }).join('') : '<p class="text-sm text-slate-400 py-3">No hay ventas en el periodo seleccionado.</p>';
 

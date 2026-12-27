@@ -139,18 +139,51 @@
         <button type="button" onclick="togglePanelFiltros()" class="h-9 w-9 rounded-full bg-pink-50 text-brand-magenta flex items-center justify-center" aria-label="Cerrar filtros"><i class="fa-solid fa-xmark"></i></button>
       </div>
       
-      <!-- Filtro Categoría -->
+      <!-- Filtro Categoría (selección múltiple) -->
       <div class="bg-white rounded-3xl p-5 border border-brand-borderCream shadow-sm space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-xs font-black uppercase text-slate-400 tracking-wider">Colección</h3>
+          <button type="button" onclick="limpiarCategorias()" class="text-[10px] font-black text-brand-magenta hover:underline">Limpiar</button>
+        </div>
+        <div class="relative">
+          <button type="button" onclick="toggleCategoriaDropdown()" id="btn-categoria-dropdown" aria-expanded="false" aria-controls="panel-categorias" class="w-full h-10 bg-brand-bgLight/60 border border-brand-borderCream rounded-2xl px-3.5 py-2.5 text-xs font-semibold tracking-wide text-slate-600 flex justify-between items-center gap-2 transition-colors focus:border-brand-magenta/50 focus:ring-2 focus:ring-brand-magenta/20 focus:outline-none">
+            <span id="filtro-categoria-label" class="truncate text-left">Toda la Colección</span>
+            <i id="icono-categoria-dropdown" class="fa-solid fa-chevron-down text-[9px] text-brand-magenta/40 shrink-0"></i>
+          </button>
+          <div id="panel-categorias" class="hidden absolute z-30 mt-1.5 w-full bg-white border border-slate-200 rounded-xl p-2.5 shadow-lg max-h-64 overflow-y-auto custom-scroll space-y-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Filtro Color -->
+      <div class="bg-white rounded-3xl p-5 border border-brand-borderCream shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-black uppercase text-slate-400 tracking-wider">Color</h3>
         </div>
         <div class="relative group">
           <div class="w-full h-10 bg-brand-bgLight/60 border border-brand-borderCream rounded-2xl px-3.5 py-2.5 text-xs font-semibold tracking-wide text-slate-600 flex justify-between items-center gap-2 pointer-events-none transition-colors group-focus-within:border-brand-magenta/50 group-focus-within:ring-2 group-focus-within:ring-brand-magenta/20">
-            <span id="filtro-categoria-label" class="truncate text-left">Toda la Colección</span>
+            <span id="filtro-color-label" class="truncate text-left">Todos los colores</span>
             <i class="fa-solid fa-chevron-down text-[9px] text-brand-magenta/40 shrink-0"></i>
           </div>
-          <select id="filtro-categoria-publico" onchange="filtrarCategoria(Number(this.value))" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
-            <option value="0">Toda la Colección</option>
+          <select id="filtro-color-publico" onchange="filtrarColor()" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+            <option value="">Todos los colores</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Filtro Disponibilidad -->
+      <div class="bg-white rounded-3xl p-5 border border-brand-borderCream shadow-sm space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-black uppercase text-slate-400 tracking-wider">Disponibilidad</h3>
+        </div>
+        <div class="relative group">
+          <div class="w-full h-10 bg-brand-bgLight/60 border border-brand-borderCream rounded-2xl px-3.5 py-2.5 text-xs font-semibold tracking-wide text-slate-600 flex justify-between items-center gap-2 pointer-events-none transition-colors group-focus-within:border-brand-magenta/50 group-focus-within:ring-2 group-focus-within:ring-brand-magenta/20">
+            <span id="filtro-disponibilidad-label" class="truncate text-left">Con existencias</span>
+            <i class="fa-solid fa-chevron-down text-[9px] text-brand-magenta/40 shrink-0"></i>
+          </div>
+          <select id="filtro-disponibilidad" onchange="filtrarDisponibilidad()" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+            <option value="disponibles">Con existencias</option>
+            <option value="agotados">Agotados</option>
+            <option value="todos">Todos</option>
           </select>
         </div>
       </div>
@@ -169,9 +202,6 @@
           </button>
 
           <div id="panel-tallas" class="hidden absolute z-30 mt-1.5 w-full bg-white border border-slate-200 rounded-xl p-2.5 shadow-lg max-h-64 overflow-y-auto custom-scroll grid grid-cols-2 gap-1.5">
-            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 py-1 px-1.5 rounded-lg hover:bg-pink-50 cursor-pointer">
-              <input type="checkbox" class="chk-talla w-4 h-4 text-brand-magenta rounded focus:ring-brand-magenta cursor-pointer" onchange="alternarTalla(15, this.checked)" /> XXS
-            </label>
             <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 py-1 px-1.5 rounded-lg hover:bg-pink-50 cursor-pointer">
               <input type="checkbox" class="chk-talla w-4 h-4 text-brand-magenta rounded focus:ring-brand-magenta cursor-pointer" onchange="alternarTalla(1, this.checked)" /> XS
             </label>
@@ -197,6 +227,15 @@
               <input type="checkbox" class="chk-talla w-4 h-4 text-brand-magenta rounded focus:ring-brand-magenta cursor-pointer" onchange="alternarTalla(6, this.checked)" /> UNITALLA
             </label>
             <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 py-1 px-1.5 rounded-lg hover:bg-pink-50 cursor-pointer">
+              <input type="checkbox" class="chk-talla w-4 h-4 text-brand-magenta rounded focus:ring-brand-magenta cursor-pointer" onchange="alternarTalla(7, this.checked)" /> XXCH
+            </label>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 py-1 px-1.5 rounded-lg hover:bg-pink-50 cursor-pointer">
+              <input type="checkbox" class="chk-talla w-4 h-4 text-brand-magenta rounded focus:ring-brand-magenta cursor-pointer" onchange="alternarTalla(8, this.checked)" /> XCH
+            </label>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 py-1 px-1.5 rounded-lg hover:bg-pink-50 cursor-pointer">
+              <input type="checkbox" class="chk-talla w-4 h-4 text-brand-magenta rounded focus:ring-brand-magenta cursor-pointer" onchange="alternarTalla(9, this.checked)" /> CH
+            </label>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 py-1 px-1.5 rounded-lg hover:bg-pink-50 cursor-pointer">
               <input type="checkbox" class="chk-talla w-4 h-4 text-brand-magenta rounded focus:ring-brand-magenta cursor-pointer" onchange="alternarTalla(12, this.checked)" /> NIÑO
             </label>
             <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 py-1 px-1.5 rounded-lg hover:bg-pink-50 cursor-pointer">
@@ -204,6 +243,9 @@
             </label>
             <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 py-1 px-1.5 rounded-lg hover:bg-pink-50 cursor-pointer">
               <input type="checkbox" class="chk-talla w-4 h-4 text-brand-magenta rounded focus:ring-brand-magenta cursor-pointer" onchange="alternarTalla(14, this.checked)" /> BEBÉ
+            </label>
+            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 py-1 px-1.5 rounded-lg hover:bg-pink-50 cursor-pointer">
+              <input type="checkbox" class="chk-talla w-4 h-4 text-brand-magenta rounded focus:ring-brand-magenta cursor-pointer" onchange="alternarTalla(15, this.checked)" /> XXS
             </label>
           </div>
         </div>
@@ -362,12 +404,13 @@
   <script>
     let prendas = [];
     let categorias = [];
-    let categoriaSeleccionada = 0;
+    let categoriasSeleccionadas = new Set();
     let tallasSeleccionadas = new Set();
+    let colorSeleccionado = '';
     let paginaActual = 1;
     const PRODUCTOS_POR_PAGINA = 24;
 
-    const tallasMap = { 1: 'XS', 2: 'S', 3: 'M', 4: 'L', 5: 'XL', 6: 'Unitalla', 10: 'XXL', 11: 'XXXL', 12: 'Niño', 13: 'Niña', 14: 'Bebé', 15: 'XXS' };
+    const tallasMap = { 1: 'XS', 2: 'S', 3: 'M', 4: 'L', 5: 'XL', 6: 'Unitalla', 7: 'XXCH', 8: 'XCH', 9: 'CH', 10: 'XXL', 11: 'XXXL', 12: 'Niño', 13: 'Niña', 14: 'Bebé', 15: 'XXS' };
     const fotosDefault = [
       "https://images.unsplash.com/photo-1576995853123-5a10305d93c0?w=600",
       "https://images.unsplash.com/photo-1582639510494-c80b5de9f148?w=600",
@@ -440,30 +483,63 @@
 
     async function cargarCatalogo() {
       try {
-        const [res, categoriasRes, informacionRes] = await Promise.all([fetch('/api/prendas?soloConStock=true'), fetch('/api/categorias'), fetch('/api/informaciontienda')]);
+        const [res, categoriasRes, informacionRes] = await Promise.all([fetch('/api/prendas'), fetch('/api/categorias'), fetch('/api/informaciontienda')]);
         prendas = (await res.json()).map(p => ({ ...p, imagenUrl: mediaUrl(p.imagenUrl) }));
         categorias = await categoriasRes.json();
         if (informacionRes.ok) {
           const informacion = await informacionRes.json();
           document.getElementById('informacion-promocional').innerText = informacion.textoPromocional;
         }
-        const selectCategorias = document.getElementById('filtro-categoria-publico');
-        [...categorias].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).forEach(c => {
-          const opt = document.createElement('option');
-          opt.value = c.id;
-          opt.innerText = c.nombre;
-          selectCategorias.appendChild(opt);
-        });
+        renderizarOpcionesCategorias();
+        renderizarOpcionesColor();
       } catch (e) {
         console.error("Error al cargar prendas", e);
       }
       renderizarCatalogo();
     }
 
-    function filtrarCategoria(cat) {
-      categoriaSeleccionada = cat;
-      const select = document.getElementById('filtro-categoria-publico');
-      if (select) select.value = String(cat);
+    function renderizarOpcionesCategorias() {
+      const panel = document.getElementById('panel-categorias');
+      panel.replaceChildren();
+      [...categorias].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es')).forEach(categoria => {
+        const etiqueta = document.createElement('label');
+        etiqueta.className = 'flex items-center gap-2 text-xs font-bold text-slate-700 py-2 px-2 rounded-lg hover:bg-pink-50 cursor-pointer';
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.className = 'chk-categoria w-4 h-4 text-brand-magenta rounded focus:ring-brand-magenta cursor-pointer';
+        checkbox.value = String(categoria.id);
+        checkbox.checked = categoriasSeleccionadas.has(Number(categoria.id));
+        checkbox.addEventListener('change', () => alternarCategoria(Number(categoria.id), checkbox.checked));
+        const texto = document.createElement('span');
+        texto.textContent = categoria.nombre;
+        etiqueta.append(checkbox, texto);
+        panel.appendChild(etiqueta);
+      });
+      actualizarEtiquetaCategoria();
+    }
+
+    function renderizarOpcionesColor() {
+      const select = document.getElementById('filtro-color-publico');
+      const colores = [...new Set(prendas.map(prenda => (prenda.color || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, 'es'));
+      select.replaceChildren(new Option('Todos los colores', ''));
+      colores.forEach(color => select.add(new Option(color, color)));
+      select.value = colorSeleccionado;
+      actualizarEtiquetaColor();
+    }
+
+    function alternarCategoria(id, marcada) {
+      if (marcada) categoriasSeleccionadas.add(id);
+      else categoriasSeleccionadas.delete(id);
+      actualizarEtiquetaCategoria();
+      actualizarFiltrosActivos();
+      paginaActual = 1;
+      renderizarCatalogo();
+    }
+
+    function limpiarCategorias() {
+      categoriasSeleccionadas.clear();
+      document.querySelectorAll('.chk-categoria').forEach(chk => chk.checked = false);
       actualizarEtiquetaCategoria();
       actualizarFiltrosActivos();
       paginaActual = 1;
@@ -471,9 +547,34 @@
     }
 
     function actualizarEtiquetaCategoria() {
-      const select = document.getElementById('filtro-categoria-publico');
       const label = document.getElementById('filtro-categoria-label');
-      if (select && label) label.innerText = select.options[select.selectedIndex]?.text || 'Toda la Colección';
+      if (!label) return;
+      const nombres = [...categoriasSeleccionadas]
+        .map(id => categorias.find(categoria => Number(categoria.id) === id)?.nombre)
+        .filter(Boolean);
+      label.innerText = nombres.length ? nombres.join(', ') : 'Toda la Colección';
+    }
+
+    function filtrarColor() {
+      colorSeleccionado = document.getElementById('filtro-color-publico').value;
+      actualizarEtiquetaColor();
+      actualizarFiltrosActivos();
+      paginaActual = 1;
+      renderizarCatalogo();
+    }
+
+    function actualizarEtiquetaColor() {
+      const select = document.getElementById('filtro-color-publico');
+      const label = document.getElementById('filtro-color-label');
+      if (select && label) label.innerText = select.options[select.selectedIndex]?.text || 'Todos los colores';
+    }
+
+    function filtrarDisponibilidad() {
+      const select = document.getElementById('filtro-disponibilidad');
+      document.getElementById('filtro-disponibilidad-label').innerText = select.options[select.selectedIndex]?.text || 'Con existencias';
+      actualizarFiltrosActivos();
+      paginaActual = 1;
+      renderizarCatalogo();
     }
 
     function cambiarOrden() {
@@ -505,6 +606,16 @@
       icono.classList.toggle('fa-chevron-up', !abierto);
     }
 
+    function toggleCategoriaDropdown() {
+      const panel = document.getElementById('panel-categorias');
+      const btn = document.getElementById('btn-categoria-dropdown');
+      const icono = document.getElementById('icono-categoria-dropdown');
+      const abierto = panel.classList.toggle('hidden');
+      btn.setAttribute('aria-expanded', abierto ? 'false' : 'true');
+      icono.classList.toggle('fa-chevron-down', abierto);
+      icono.classList.toggle('fa-chevron-up', !abierto);
+    }
+
     function alternarTalla(id, marcada) {
       if (marcada) tallasSeleccionadas.add(id);
       else tallasSeleccionadas.delete(id);
@@ -524,12 +635,16 @@
     }
 
     function limpiarTodosLosFiltros() {
-      categoriaSeleccionada = 0;
+      categoriasSeleccionadas.clear();
       tallasSeleccionadas.clear();
-      const selectCategoria = document.getElementById('filtro-categoria-publico');
-      if (selectCategoria) selectCategoria.value = '0';
+      colorSeleccionado = '';
+      document.getElementById('filtro-color-publico').value = '';
+      document.getElementById('filtro-disponibilidad').value = 'disponibles';
+      document.getElementById('filtro-disponibilidad-label').innerText = 'Con existencias';
+      document.querySelectorAll('.chk-categoria').forEach(chk => chk.checked = false);
       document.querySelectorAll('.chk-talla').forEach(chk => chk.checked = false);
       actualizarEtiquetaCategoria();
+      actualizarEtiquetaColor();
       actualizarEtiquetaTallas();
       actualizarFiltrosActivos();
       paginaActual = 1;
@@ -541,15 +656,35 @@
       const botonLimpiar = document.getElementById('btn-limpiar-filtros');
       const chips = [];
 
-      if (categoriaSeleccionada !== 0) {
-        const select = document.getElementById('filtro-categoria-publico');
-        const nombre = select?.options[select.selectedIndex]?.text || 'Colección';
-        chips.push({ icono: 'fa-layer-group', texto: nombre, estilo: 'bg-pink-50 border-pink-200 text-brand-magenta' });
-      }
+      categoriasSeleccionadas.forEach(id => {
+        const categoria = categorias.find(item => Number(item.id) === id);
+        if (categoria) chips.push({
+          icono: 'fa-layer-group',
+          texto: categoria.nombre,
+          estilo: 'bg-pink-50 border-pink-200 text-brand-magenta',
+          quitar: () => {
+            categoriasSeleccionadas.delete(id);
+            const checkbox = document.querySelector(`.chk-categoria[value="${id}"]`);
+            if (checkbox) checkbox.checked = false;
+            actualizarEtiquetaCategoria();
+            actualizarFiltrosActivos();
+            paginaActual = 1;
+            renderizarCatalogo();
+          }
+        });
+      });
 
       if (tallasSeleccionadas.size) {
         const nombres = Array.from(tallasSeleccionadas).map(id => tallasMap[id] || id);
         chips.push({ icono: 'fa-shirt', texto: `Talla: ${nombres.join(', ')}`, estilo: 'bg-slate-100 border-slate-200 text-slate-700' });
+      }
+      if (colorSeleccionado) {
+        chips.push({ icono: 'fa-palette', texto: `Color: ${colorSeleccionado}`, estilo: 'bg-amber-50 border-amber-200 text-amber-800' });
+      }
+      const disponibilidad = document.getElementById('filtro-disponibilidad').value;
+      if (disponibilidad !== 'disponibles') {
+        const texto = disponibilidad === 'agotados' ? 'Agotados' : 'Todos';
+        chips.push({ icono: 'fa-box', texto: `Disponibilidad: ${texto}`, estilo: 'bg-emerald-50 border-emerald-200 text-emerald-800' });
       }
 
       contenedor.replaceChildren();
@@ -562,6 +697,15 @@
         texto.className = 'truncate';
         texto.textContent = chip.texto;
         elemento.append(icono, texto);
+        if (chip.quitar) {
+          const quitar = document.createElement('button');
+          quitar.type = 'button';
+          quitar.className = 'ml-1 inline-flex h-4 w-4 items-center justify-center rounded-full hover:bg-black/10';
+          quitar.setAttribute('aria-label', `Quitar categoría ${chip.texto}`);
+          quitar.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+          quitar.addEventListener('click', chip.quitar);
+          elemento.appendChild(quitar);
+        }
         contenedor.appendChild(elemento);
       });
 
@@ -600,15 +744,28 @@
         icono.classList.remove('fa-chevron-up');
         icono.classList.add('fa-chevron-down');
       }
+      const categoriasPanel = document.getElementById('panel-categorias');
+      const categoriasBtn = document.getElementById('btn-categoria-dropdown');
+      const categoriasIcono = document.getElementById('icono-categoria-dropdown');
+      if (categoriasPanel && !categoriasPanel.classList.contains('hidden') && !categoriasPanel.contains(e.target) && !categoriasBtn.contains(e.target)) {
+        categoriasPanel.classList.add('hidden');
+        categoriasBtn.setAttribute('aria-expanded', 'false');
+        categoriasIcono.classList.remove('fa-chevron-up');
+        categoriasIcono.classList.add('fa-chevron-down');
+      }
     });
 
     function renderizarCatalogo() {
       const orden = document.getElementById('orden-catalogo').value;
+      const disponibilidad = document.getElementById('filtro-disponibilidad').value;
 
       let filtradas = prendas.filter(p => {
-        const coincideCat = categoriaSeleccionada === 0 || p.categoriaId === categoriaSeleccionada;
+        const coincideCat = categoriasSeleccionadas.size === 0 || categoriasSeleccionadas.has(Number(p.categoriaId));
         const coincideTalla = tallasSeleccionadas.size === 0 || tallasSeleccionadas.has(p.talla);
-        return coincideCat && coincideTalla;
+        const coincideColor = !colorSeleccionado || (p.color || '').trim() === colorSeleccionado;
+        const coincideDisponibilidad = disponibilidad === 'todos'
+          || (disponibilidad === 'agotados' ? p.stockActual <= 0 : p.stockActual > 0);
+        return coincideCat && coincideTalla && coincideColor && coincideDisponibilidad;
       });
 
       if (orden === 'menor-precio') filtradas.sort((a, b) => a.precioVenta - b.precioVenta);

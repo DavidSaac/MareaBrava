@@ -306,6 +306,7 @@ public class VentasController : ControllerBase
                     Sku = d.Prenda != null ? d.Prenda.Sku : "",
                     Color = d.Prenda != null ? d.Prenda.Color : "",
                     Talla = d.Prenda != null ? (int)d.Prenda.Talla : 3,
+                    TipoPieza = d.Prenda != null ? (int?)d.Prenda.TipoPieza : null,
                     d.Cantidad,
                     d.PrecioUnitario,
                     Subtotal = d.PrecioUnitario * d.Cantidad
@@ -339,6 +340,7 @@ public class VentasController : ControllerBase
                 Sku = l.Sku,
                 Color = l.Color,
                 Talla = l.Talla,
+                TipoPieza = l.TipoPieza,
                 Cantidad = l.Cantidad,
                 PrecioUnitario = l.PrecioUnitario,
                 Subtotal = l.Subtotal
@@ -456,6 +458,7 @@ public class VentasController : ControllerBase
         public string Sku { get; set; } = string.Empty;
         public string Color { get; set; } = string.Empty;
         public int Talla { get; set; }
+        public int? TipoPieza { get; set; }
         public int Cantidad { get; set; }
         public decimal PrecioUnitario { get; set; }
         public decimal Subtotal { get; set; }
