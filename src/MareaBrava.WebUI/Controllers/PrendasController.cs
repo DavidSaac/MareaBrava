@@ -1,3 +1,5 @@
+using System.Data;
+using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 using Microsoft.AspNetCore.Mvc;
@@ -76,12 +78,19 @@ public class PrendasController : ControllerBase
         return Ok(prenda);
     }
 
+    [HttpGet("siguiente-sku")]
+    [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
+    public async Task<IActionResult> ObtenerSiguienteSku()
+    {
+        return Ok(new { sku = await GenerarSiguienteSkuAsync() });
+    }
+
     [HttpPost]
     [Microsoft.AspNetCore.Authorization.Authorize(Roles = "Administrador")]
     public async Task<IActionResult> CrearPrenda([FromForm] CrearPrendaFormDto dto)
     {
-        if (string.IsNullOrWhiteSpace(dto.Sku) || string.IsNullOrWhiteSpace(dto.Nombre))
-            return BadRequest(new { error = "El SKU y Nombre son obligatorios." });
+        if (string.IsNullOrWhiteSpace(dto.Nombre))
+            return BadRequest(new { error = "El Nombre es obligatorio." });
 
         if (dto.StockActual < 0 || dto.StockMinimo < 0 || dto.PrecioCosto < 0 || dto.PrecioVenta <= 0)
             return BadRequest(new { error = "Stock y precios deben tener valores válidos." });
@@ -92,10 +101,6 @@ public class PrendasController : ControllerBase
         var categoriaSeleccionada = await _context.CategoriasProductos.FirstOrDefaultAsync(c => c.Id == dto.CategoriaId && c.Activo);
         if (categoriaSeleccionada == null)
             return BadRequest(new { error = "Selecciona una categoría activa." });
-
-        var existeSku = await _context.Prendas.AnyAsync(p => p.Sku.ToLower() == dto.Sku.ToLower() && p.Activo);
-        if (existeSku)
-            return BadRequest(new { error = $"Ya existe una prenda activa con el SKU '{dto.Sku}'." });
 
         string? rutaImagen = null;
         if (dto.Imagen != null && dto.Imagen.Length > 0)
@@ -117,9 +122,12 @@ public class PrendasController : ControllerBase
             rutaImagen = $"/uploads/{nombreArchivo}";
         }
 
+        await using var transaction = await _context.Database.BeginTransactionAsync(IsolationLevel.Serializable);
+        var sku = await GenerarSiguienteSkuAsync();
+
         var prenda = new Prenda
         {
-            Sku = dto.Sku.Trim().ToUpper(),
+            Sku = sku,
             Nombre = dto.Nombre.Trim(),
             TipoPieza = categoriaSeleccionada.TipoPieza,
             CategoriaId = dto.CategoriaId,
@@ -136,8 +144,35 @@ public class PrendasController : ControllerBase
 
         _context.Prendas.Add(prenda);
         await _context.SaveChangesAsync();
+        await transaction.CommitAsync();
 
         return CreatedAtAction(nameof(ObtenerPorId), new { id = prenda.Id }, prenda);
+    }
+
+    private async Task<string> GenerarSiguienteSkuAsync()
+    {
+        var skus = await _context.Prendas
+            .AsNoTracking()
+            .Select(p => p.Sku)
+            .ToListAsync();
+
+        var maximo = 0;
+        var haySkuConFormatoActual = false;
+        foreach (var skuExistente in skus)
+        {
+            if (skuExistente.Length == 9
+                && skuExistente.StartsWith("MB-", StringComparison.OrdinalIgnoreCase)
+                && int.TryParse(skuExistente.AsSpan(3), NumberStyles.None, CultureInfo.InvariantCulture, out var numero))
+            {
+                haySkuConFormatoActual = true;
+                maximo = Math.Max(maximo, numero);
+            }
+        }
+
+        if (!haySkuConFormatoActual)
+            maximo = 800100;
+
+        return $"MB-{checked(maximo + 1).ToString("D6", CultureInfo.InvariantCulture)}";
     }
 
     [HttpPut("{id}")]
@@ -147,8 +182,8 @@ public class PrendasController : ControllerBase
         var prenda = await _context.Prendas.FindAsync(id);
         if (prenda == null || !prenda.Activo) return NotFound(new { error = "Prenda no encontrada." });
 
-        if (string.IsNullOrWhiteSpace(dto.Sku) || string.IsNullOrWhiteSpace(dto.Nombre))
-            return BadRequest(new { error = "El SKU y Nombre son obligatorios." });
+        if (string.IsNullOrWhiteSpace(dto.Nombre))
+            return BadRequest(new { error = "El Nombre es obligatorio." });
 
         if (dto.StockActual < 0 || dto.StockMinimo < 0 || dto.PrecioCosto < 0 || dto.PrecioVenta <= 0)
             return BadRequest(new { error = "Stock y precios deben tener valores válidos." });
@@ -160,11 +195,6 @@ public class PrendasController : ControllerBase
         if (categoriaSeleccionada == null)
             return BadRequest(new { error = "Selecciona una categoría activa." });
 
-        var existeSku = await _context.Prendas.AnyAsync(p => p.Id != id && p.Activo && p.Sku.ToLower() == dto.Sku.ToLower());
-        if (existeSku)
-            return BadRequest(new { error = $"Ya existe una prenda activa con el SKU '{dto.Sku}'." });
-
-        prenda.Sku = dto.Sku.Trim().ToUpper();
         prenda.Nombre = dto.Nombre.Trim();
         prenda.TipoPieza = categoriaSeleccionada.TipoPieza;
         prenda.CategoriaId = dto.CategoriaId;

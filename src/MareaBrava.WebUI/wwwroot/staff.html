@@ -914,8 +914,9 @@
 
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block mb-1 font-bold">Código SKU</label>
-            <input type="text" id="m-sku" required placeholder="MB-800201" class="w-full border-2 border-slate-200 rounded-xl p-2.5 uppercase font-mono" />
+            <label class="block mb-1 font-bold">Código SKU (automático)</label>
+            <input type="text" id="m-sku" readonly placeholder="Se genera automáticamente" class="w-full border-2 border-slate-200 rounded-xl p-2.5 uppercase font-mono read-only:bg-slate-100 read-only:text-slate-600" />
+            <button type="button" id="m-sku-retry" onclick="cargarVistaPreviaSku()" class="hidden mt-2 text-xs font-bold text-brand-magenta underline">Reintentar vista previa</button>
           </div>
           <div>
             <label class="block mb-1 font-bold">Color</label>
@@ -3185,13 +3186,49 @@
       }
     }
 
-    function abrirModalPrenda() {
+    async function abrirModalPrenda() {
       if (!esAdmin()) return;
       document.getElementById('m-id').value = '';
       document.getElementById('form-prenda').reset();
+      const skuInput = document.getElementById('m-sku');
+      skuInput.readOnly = true;
+      skuInput.value = '';
+      skuInput.placeholder = 'Generando...';
+      document.getElementById('m-sku-retry').classList.add('hidden');
       document.getElementById('modal-prenda-titulo').innerText = 'Subir Nuevo Modelo';
       document.getElementById('modal-prenda').classList.remove('hidden');
       document.getElementById('modal-prenda').classList.add('flex');
+
+      await cargarVistaPreviaSku();
+    }
+
+    async function cargarVistaPreviaSku() {
+      if (!esAdmin() || document.getElementById('m-id').value !== '') return;
+      const skuInput = document.getElementById('m-sku');
+      const retryButton = document.getElementById('m-sku-retry');
+      skuInput.value = '';
+      skuInput.placeholder = 'Generando...';
+      retryButton.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/prendas/siguiente-sku');
+        if (!res.ok) throw new Error('No se pudo generar automáticamente el SKU.');
+        const resultado = await res.json();
+        if (typeof resultado.sku !== 'string' || !resultado.sku)
+          throw new Error('El servidor no devolvió un SKU válido.');
+        if (document.getElementById('m-id').value !== ''
+            || document.getElementById('modal-prenda').classList.contains('hidden')) return;
+        skuInput.value = resultado.sku;
+        skuInput.placeholder = 'Se genera automáticamente';
+      } catch (error) {
+        if (document.getElementById('m-id').value !== ''
+            || document.getElementById('modal-prenda').classList.contains('hidden')) return;
+        skuInput.value = '';
+        skuInput.placeholder = 'SKU no disponible';
+        retryButton.classList.remove('hidden');
+        const mensaje = error instanceof Error ? error.message : 'Error al generar automáticamente el SKU.';
+        alert(mensaje);
+      }
     }
 
     function abrirModalEditar(id) {
@@ -3202,6 +3239,8 @@
       document.getElementById('m-id').value = p.id;
       document.getElementById('m-nombre').value = p.nombre;
       document.getElementById('m-sku').value = p.sku;
+      document.getElementById('m-sku').readOnly = true;
+      document.getElementById('m-sku-retry').classList.add('hidden');
       document.getElementById('m-color').value = p.color;
       document.getElementById('m-categoria').value = p.categoriaId || '';
       document.getElementById('m-talla').value = p.talla;
@@ -3249,10 +3288,15 @@
         const res = await fetch(url, { method, body: formData });
 
         if (res.ok) {
+          let skuGuardado = '';
+          if (!isEdit) {
+            const prendaCreada = await res.json();
+            skuGuardado = prendaCreada.sku;
+          }
           cerrarModalPrenda();
           document.getElementById('form-prenda').reset();
           cargarDatos();
-          alert(isEdit ? '¡Modelo actualizado correctamente!' : '¡Modelo y fotografía guardados con éxito!');
+          alert(isEdit ? '¡Modelo actualizado correctamente!' : `¡Modelo y fotografía guardados con éxito! SKU: ${skuGuardado}`);
         } else {
           const err = await res.json();
           alert('Error: ' + (err.error || 'No se pudo guardar la prenda.'));
